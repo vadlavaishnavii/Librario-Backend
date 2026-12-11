@@ -10,7 +10,6 @@ import java.util.Map;
 
 @RestController
 @RequestMapping("/api/borrow")
-@CrossOrigin
 public class BorrowController {
 
     @Autowired private BorrowService borrowService;
