@@ -73,6 +73,7 @@ public class UserController {
     @GetMapping("/{id}")
     public User getUserById(@PathVariable Long id) { return userService.getUserById(id); }
 
+    @PreAuthorize("hasAnyRole('ADMIN', 'LIBRARIAN')")
     @GetMapping("/by-email")
     public ResponseEntity<?> getUserByEmail(@RequestParam String email) {
         try {
