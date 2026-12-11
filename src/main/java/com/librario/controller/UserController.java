@@ -35,8 +35,9 @@ public class UserController {
     @PostMapping("/register")
     public ResponseEntity<?> register(@RequestBody Map<String, String> body) {
         try {
-            User.Role role = User.Role.valueOf(
-                    body.getOrDefault("role", "MEMBER").toUpperCase());
+            // Public self-registration is restricted to MEMBER accounts.
+            // Staff accounts must be created through an authenticated staff workflow.
+            User.Role role = User.Role.MEMBER;
             AuthService.AuthResponse r = authService.register(
                     body.get("name"), body.get("email"),
                     body.get("password"), role);
