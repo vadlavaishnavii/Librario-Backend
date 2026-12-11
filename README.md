@@ -30,6 +30,7 @@ Optional variables:
 - `JWT_EXPIRATION`: defaults to `86400000` milliseconds
 - `MAIL_USERNAME`, `MAIL_PASSWORD`: Gmail/SMTP account settings for email features
 - `MAIL_HOST`, `MAIL_PORT`, `JPA_SHOW_SQL`, `APP_LOG_LEVEL`
+- `CORS_ALLOWED_ORIGINS`: comma-separated allowed browser origins; defaults include common local development origins
 
 Create a database named `librario` in MySQL, then set the environment variables in the terminal or IDE run configuration.
 
@@ -53,7 +54,7 @@ From the backend repository root:
 .\mvnw.cmd spring-boot:run
 ```
 
-The API is configured to use port 8080 by default.
+The API is configured to use port 8080 by default. The `.env.example` file is a reference template; Spring Boot does not automatically load it. Set the values in your terminal or IntelliJ run configuration.
 
 ## API overview
 
@@ -69,6 +70,10 @@ The code contains REST controllers for users/authentication, books, borrowing, m
 
 The companion browser frontend is maintained separately:
 https://github.com/vadlavaishnavii/Librario-Frontend
+
+## Continuous integration
+
+GitHub Actions runs `./mvnw verify` with Java 17 for pushes to the working branches and pull requests targeting the default branch.
 
 ## Verification status
 
