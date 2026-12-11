@@ -77,4 +77,4 @@ GitHub Actions runs `./mvnw verify` with Java 17 for pushes to the working branc
 
 ## Verification status
 
-This README documents the repository and local setup. A successful build, database-backed runtime test and end-to-end frontend test still need to be run in an environment with Java 17 and MySQL configured.
+This README documents the repository and local setup. The automated Maven build and unit tests are run by GitHub Actions. A live MySQL-backed runtime test and end-to-end browser test still require the application environment to be configured.
