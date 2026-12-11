@@ -19,8 +19,8 @@ public class AuthController {
     @PostMapping("/register")
     public ResponseEntity<?> register(@RequestBody Map<String, String> body) {
         try {
-            User.Role role = User.Role.valueOf(
-                    body.getOrDefault("role", "MEMBER").toUpperCase());
+            // Public self-registration must never grant staff privileges.
+            User.Role role = User.Role.MEMBER;
             return ResponseEntity.ok(authService.register(
                     body.get("name"), body.get("email"),
                     body.get("password"), role));
