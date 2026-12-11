@@ -35,6 +35,7 @@ public class BorrowController {
             }
             return ResponseEntity.ok(borrowService.borrowBook(requestedUserId, body.get("bookId")));
         }
+        catch (AccessDeniedException e) { throw e; }
         catch (RuntimeException e) { return ResponseEntity.badRequest().body(Map.of("error", e.getMessage())); }
     }
 
