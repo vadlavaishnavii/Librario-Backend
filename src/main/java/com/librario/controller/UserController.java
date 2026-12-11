@@ -6,18 +6,20 @@ import com.librario.service.UserService;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
+import org.springframework.security.access.prepost.PreAuthorize;
 import java.util.List;
 import java.util.Map;
 
 @RestController
+@PreAuthorize("hasRole('ADMIN')")
 @RequestMapping("/api/users")
-@CrossOrigin
 public class UserController {
 
     @Autowired private UserService userService;
     @Autowired private AuthService authService;
     @Autowired private com.librario.repository.UserRepository userRepository;
 
+    @PreAuthorize("permitAll()")
     @PostMapping("/login")
     public ResponseEntity<?> login(@RequestBody Map<String, String> body) {
         try {
@@ -32,6 +34,7 @@ public class UserController {
         }
     }
 
+    @PreAuthorize("permitAll()")
     @PostMapping("/register")
     public ResponseEntity<?> register(@RequestBody Map<String, String> body) {
         try {
