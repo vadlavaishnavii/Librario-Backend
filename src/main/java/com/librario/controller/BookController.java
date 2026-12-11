@@ -8,12 +8,12 @@ import com.librario.service.BookService;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
+import org.springframework.security.access.prepost.PreAuthorize;
 import java.util.List;
 import java.util.Map;
 
 @RestController
 @RequestMapping("/api/books")
-@CrossOrigin
 public class BookController {
 
     @Autowired private BookService bookService;
@@ -74,6 +74,7 @@ public class BookController {
         }
     }
 
+    @PreAuthorize("hasAnyRole('ADMIN', 'LIBRARIAN')")
     @PostMapping
     public ResponseEntity<?> addBook(@RequestBody Book book) {
         try {
@@ -84,6 +85,7 @@ public class BookController {
         }
     }
 
+    @PreAuthorize("hasAnyRole('ADMIN', 'LIBRARIAN')")
     @PutMapping("/{id}")
     public ResponseEntity<?> updateBook(
             @PathVariable Long id,
@@ -97,6 +99,7 @@ public class BookController {
     }
 
     // ── Borrow ───────────────────────────────────────────────────────────────
+    @PreAuthorize("hasAnyRole('ADMIN', 'LIBRARIAN')")
     @PutMapping("/{id}/borrow")
     public ResponseEntity<?> borrowBook(
             @PathVariable Long id,
@@ -124,6 +127,7 @@ public class BookController {
     }
 
     // ── Return ───────────────────────────────────────────────────────────────
+    @PreAuthorize("hasAnyRole('ADMIN', 'LIBRARIAN')")
     @PutMapping("/{id}/return")
     public ResponseEntity<?> returnBook(
             @PathVariable Long id,
@@ -150,6 +154,7 @@ public class BookController {
         }
     }
 
+    @PreAuthorize("hasAnyRole('ADMIN', 'LIBRARIAN')")
     @PatchMapping("/{id}/damage")
     public ResponseEntity<?> markDamaged(
             @PathVariable Long id,
@@ -158,6 +163,7 @@ public class BookController {
         return ResponseEntity.ok(Map.of("message", "Book damage status updated"));
     }
 
+    @PreAuthorize("hasAnyRole('ADMIN', 'LIBRARIAN')")
     @DeleteMapping("/{id}")
     public ResponseEntity<?> deleteBook(@PathVariable Long id) {
         bookService.deleteBook(id);

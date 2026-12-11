@@ -6,18 +6,20 @@ import com.librario.service.UserService;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
+import org.springframework.security.access.prepost.PreAuthorize;
 import java.util.List;
 import java.util.Map;
 
 @RestController
+@PreAuthorize("hasRole('ADMIN')")
 @RequestMapping("/api/users")
-@CrossOrigin
 public class UserController {
 
     @Autowired private UserService userService;
     @Autowired private AuthService authService;
     @Autowired private com.librario.repository.UserRepository userRepository;
 
+    @PreAuthorize("permitAll()")
     @PostMapping("/login")
     public ResponseEntity<?> login(@RequestBody Map<String, String> body) {
         try {
@@ -32,11 +34,13 @@ public class UserController {
         }
     }
 
+    @PreAuthorize("permitAll()")
     @PostMapping("/register")
     public ResponseEntity<?> register(@RequestBody Map<String, String> body) {
         try {
-            User.Role role = User.Role.valueOf(
-                    body.getOrDefault("role", "MEMBER").toUpperCase());
+            // Public self-registration is restricted to MEMBER accounts.
+            // Staff accounts must be created through an authenticated staff workflow.
+            User.Role role = User.Role.MEMBER;
             AuthService.AuthResponse r = authService.register(
                     body.get("name"), body.get("email"),
                     body.get("password"), role);
@@ -69,6 +73,7 @@ public class UserController {
     @GetMapping("/{id}")
     public User getUserById(@PathVariable Long id) { return userService.getUserById(id); }
 
+    @PreAuthorize("hasAnyRole('ADMIN', 'LIBRARIAN')")
     @GetMapping("/by-email")
     public ResponseEntity<?> getUserByEmail(@RequestParam String email) {
         try {

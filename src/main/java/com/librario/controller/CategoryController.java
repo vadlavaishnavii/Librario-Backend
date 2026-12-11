@@ -5,12 +5,12 @@ import com.librario.repository.CategoryRepository;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
+import org.springframework.security.access.prepost.PreAuthorize;
 import java.util.List;
 import java.util.Map;
 
 @RestController
 @RequestMapping("/api/categories")
-@CrossOrigin
 public class CategoryController {
 
     @Autowired private CategoryRepository categoryRepo;
@@ -18,6 +18,7 @@ public class CategoryController {
     @GetMapping
     public List<Category> getAll() { return categoryRepo.findAll(); }
 
+    @PreAuthorize("hasAnyRole('ADMIN', 'LIBRARIAN')")
     @PostMapping
     public ResponseEntity<?> add(@RequestBody Map<String, String> body) {
         try {
@@ -32,6 +33,7 @@ public class CategoryController {
         }
     }
 
+    @PreAuthorize("hasAnyRole('ADMIN', 'LIBRARIAN')")
     @DeleteMapping("/{id}")
     public ResponseEntity<?> delete(@PathVariable Long id) {
         categoryRepo.deleteById(id);

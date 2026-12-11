@@ -4,11 +4,12 @@ import com.librario.entity.Activity;
 import com.librario.service.ActivityService;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.web.bind.annotation.*;
+import org.springframework.security.access.prepost.PreAuthorize;
 import java.util.List;
 
 @RestController
+@PreAuthorize("hasAnyRole('ADMIN', 'LIBRARIAN')")
 @RequestMapping("/api/activities")
-@CrossOrigin
 public class ActivityController {
 
     @Autowired private ActivityService activityService;
