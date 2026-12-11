@@ -9,6 +9,9 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.security.access.prepost.PreAuthorize;
+import org.springframework.security.access.AccessDeniedException;
+import org.springframework.security.core.Authentication;
+import com.librario.repository.UserRepository;
 import java.time.LocalDate;
 import java.util.HashMap;
 import java.util.List;
@@ -22,6 +25,7 @@ public class MemberController {
     @Autowired private MemberService memberService;
     @Autowired private AuthService   authService;
     @Autowired private EmailService  emailService;
+    @Autowired private UserRepository userRepository;
 
     @GetMapping
     public List<Member> getAllMembers() { return memberService.getAllMembers(); }
@@ -32,8 +36,18 @@ public class MemberController {
         catch (Exception e) { return ResponseEntity.notFound().build(); }
     }
 
+    @PreAuthorize("isAuthenticated()")
     @GetMapping("/by-user/{userId}")
-    public ResponseEntity<?> getMemberByUser(@PathVariable Long userId) {
+    public ResponseEntity<?> getMemberByUser(@PathVariable Long userId, Authentication auth) {
+        boolean staff = auth.getAuthorities().stream().anyMatch(authority ->
+                authority.getAuthority().equals("ROLE_ADMIN")
+                        || authority.getAuthority().equals("ROLE_LIBRARIAN"));
+        Long currentUserId = userRepository.findByEmail(auth.getName())
+                .map(User::getId)
+                .orElseThrow(() -> new AccessDeniedException("Authenticated user was not found"));
+        if (!staff && !currentUserId.equals(userId)) {
+            throw new AccessDeniedException("You can only view your own member profile");
+        }
         try { return ResponseEntity.ok(memberService.getMemberByUserId(userId)); }
         catch (Exception e) { return ResponseEntity.notFound().build(); }
     }
@@ -129,8 +143,11 @@ public class MemberController {
                         Member.MembershipPlan.valueOf(planStr.toUpperCase());
                 LocalDate expiryDate = body.get("expiryDate") != null
                         ? LocalDate.parse(body.get("expiryDate").toString()) : null;
-                member = memberService.addMember(
-                        authResp.id(), phone, address, plan, expiryDate);
+                // AuthService.register already creates the MEMBER profile.
+                // Update that profile instead of attempting a duplicate insert.
+                Member existingMember = memberService.getMemberByUserId(authResp.id());
+                member = memberService.updateMember(
+                        existingMember.getId(), phone, address, plan, expiryDate, null);
             }
 
             // ── 4. Send credentials email ──
