@@ -31,3 +31,10 @@ build/
 
 ### VS Code ###
 .vscode/
+
+# Local secrets and environment files
+.env
+.env.*
+!.env.example
+*.log
+.DS_Store
