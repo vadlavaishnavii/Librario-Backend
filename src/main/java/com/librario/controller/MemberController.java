@@ -8,14 +8,15 @@ import com.librario.service.MemberService;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
+import org.springframework.security.access.prepost.PreAuthorize;
 import java.time.LocalDate;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 
 @RestController
+@PreAuthorize("hasAnyRole('ADMIN', 'LIBRARIAN')")
 @RequestMapping("/api/members")
-@CrossOrigin
 public class MemberController {
 
     @Autowired private MemberService memberService;
