@@ -64,8 +64,8 @@ public class NotificationController {
 
     @PutMapping("/{id}/read")
     public ResponseEntity<?> markRead(
-            @PathVariable Long id) {
-        notifService.markRead(id);
+            @PathVariable Long id, Authentication auth) {
+        notifService.markRead(id, getUserId(auth));
         return ResponseEntity.ok(
                 Map.of("message", "Marked as read"));
     }
