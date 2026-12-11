@@ -37,8 +37,13 @@ public class NotificationService {
         return notifRepo.countByUserIdAndReadFalse(userId);
     }
 
-    public void markRead(Long notifId) {
-        notifRepo.findById(notifId).ifPresent(n -> { n.setRead(true); notifRepo.save(n); });
+    public void markRead(Long notifId, Long userId) {
+        notifRepo.findById(notifId)
+                .filter(n -> n.getUser() != null && userId.equals(n.getUser().getId()))
+                .ifPresent(n -> {
+                    n.setRead(true);
+                    notifRepo.save(n);
+                });
     }
 
     public void markAllRead(Long userId) {
